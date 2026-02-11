@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Игра с квадратами</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: pink;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .top-panel {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        #game {
+            margin-top: 20px;
+            width: 400px;
+            height: 400px;
+            background-color: white;
+            position: relative;
+            border: 3px solid black;
+        }
+
+        .square {
+            position: absolute;
+            background-color: purple;
+            cursor: pointer;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-panel">
+    <div>⏱ Таймер: <span id="time">60</span> сек</div>
+    <div>⭐ Очки: <span id="score">0</span></div>
+</div>
+
+<div id="game"></div>
+<button onclick="startGame()">Начать игру</button>
+
+<script>
+    const gameField = document.getElementById('game');
+    const timeDisplay = document.getElementById('time');
+    const scoreDisplay = document.getElementById('score');
+
+    let score = 0;
+    let timeLeft = 60;
+    let timerInterval;
+    let squareInterval;
+
+    function random(min, max) {
+        return Math.floor(Math.random() * (max - min) + min);
+    }
+
+    function createSquare() {
+        const square = document.createElement('div');
+        const size = random(30, 100); // разные размеры
+
+        square.classList.add('square');
+        square.style.width = size + 'px';
+        square.style.height = size + 'px';
+
+        const maxX = gameField.clientWidth - size;
+        const maxY = gameField.clientHeight - size;
+
+        square.style.left = random(0, maxX) + 'px';
+        square.style.top = random(0, maxY) + 'px';
+
+        square.addEventListener('click', () => {
+            score++;
+            scoreDisplay.textContent = score;
+            square.remove();
+        });
+
+        gameField.appendChild(square);
+
+        setTimeout(() => {
+            if (square.parentNode === gameField) {
+                square.remove();
+            }
+        }, 2000);
+    }
+
+    function startGame() {
+        score = 0;
+        timeLeft = 60;
+        scoreDisplay.textContent = score;
+        timeDisplay.textContent = timeLeft;
+        gameField.innerHTML = '';
+
+        clearInterval(timerInterval);
+        clearInterval(squareInterval);
+
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            timeDisplay.textContent = timeLeft;
+
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                clearInterval(squareInterval);
+                alert('Игра окончена! Ваш счет: ' + score);
+            }
+        }, 1000);
+
+        squareInterval = setInterval(createSquare, 2000);
+    }
+</script>
+
+</body>
+</html>
